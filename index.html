@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>John Cage: O Urbanista Sonoro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Beige, Taupe, Muted Green) -->
+    <!-- Application Structure Plan: A single-page app with a top navigation bar for smooth scrolling. The structure is thematic, not linear: 1. Hero Introduction. 2. Interactive Timeline for historical context. 3. Tabbed "Concepts" section for focused learning on techniques (Prepared Piano, Chance, Indeterminacy, Exercises, References, and now Videos & Materials). 4. A central "Deep Dive" dashboard to interactively analyze the four canonical works. 5. A concluding "Legacy" section. This structure facilitates non-linear exploration, making dense academic content more digestible and engaging for a postgraduate audience by transforming passive reading into active discovery. -->
+    <!-- Visualization & Content Choices: Report Info -> Goal -> Viz/Presentation -> Interaction -> Justification. | Schoenberg conflict -> Show Change -> Timeline Node -> Click to reveal text -> Visualizes Cage's evolution. | Prepared Piano -> Inform/Illustrate -> HTML/CSS Diagram with labels -> Hover to show details -> Makes the abstract physical. | I Ching -> Engage/Inform -> JS Coin Toss Simulator -> Click to generate result -> Demystifies the "chance operations" process. | Sonatas & Interludes Structure -> Analyze -> Chart.js Bar Chart -> Static display -> Quantifies the rhythmic proportions. | 4'33" Concept -> Inform -> Canvas Animation (ambient noise) -> Animated display -> Visualizes the core idea of environmental sound. | Imaginary Landscape Score -> Organize -> HTML/CSS Grid with blocks -> Hover to show info -> Represents the graphical score interactively. | New: Exercises -> Test knowledge -> HTML/JS Quiz Cards -> Click to check answer -> Reinforces learning. | New: References -> Provide resources -> Markdown-like HTML List -> Static -> Guides further study. | New: Videos & Materials -> Provide real-world examples -> HTML/CSS Cards with links and icons -> Clickable links -> Bridges theory and practice. All visualizations use Chart.js (Canvas) or HTML/CSS/JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFDF0;
+            color: #5a5a5a;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #A0522D;
+            border-bottom-color: #A0522D;
+        }
+        .card {
+            background-color: #FAF9F0;
+            border: 1px solid #EAE8D8;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn-primary {
+            background-color: #A0522D;
+            color: #FFFFFF;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #804124;
+        }
+        .tab.active {
+            border-bottom-color: #A0522D;
+            color: #A0522D;
+            font-weight: 500;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-opacity-80 bg-[#FDFDF0] backdrop-blur-sm sticky top-0 z-50 border-b border-gray-200/50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-[#8B4513]">John Cage</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#introducao" class="nav-link pb-1">Introdução</a>
+                <a href="#evolucao" class="nav-link pb-1">Evolução</a>
+                <a href="#conceitos" class="nav-link pb-1">Conceitos</a>
+                <a href="#obras" class="nav-link pb-1">Obras</a>
+                <a href="#legado" class="nav-link pb-1">Legado</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-btn" class="text-gray-700 focus:outline-none">
+                    <span class="text-2xl">&#9776;</span>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#introducao" class="block py-2 px-4 text-sm hover:bg-gray-200/50">Introdução</a>
+            <a href="#evolucao" class="block py-2 px-4 text-sm hover:bg-gray-200/50">Evolução</a>
+            <a href="#conceitos" class="block py-2 px-4 text-sm hover:bg-gray-200/50">Conceitos</a>
+            <a href="#obras" class="block py-2 px-4 text-sm hover:bg-gray-200/50">Obras</a>
+            <a href="#legado" class="block py-2 px-4 text-sm hover:bg-gray-200/50">Legado</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="introducao" class="text-center min-h-[60vh] flex flex-col justify-center items-center">
+            <h2 class="text-4xl md:text-6xl font-bold text-[#8B4513] mb-4">O Urbanista Sonoro</h2>
+            <p class="max-w-3xl mx-auto text-lg md:text-xl text-gray-600 leading-relaxed">
+                Explore o universo de John Cage, o compositor que não escrevia música, mas criava as condições para que ela acontecesse. Uma jornada do silêncio à indeterminação, onde cada som do ambiente se torna parte da orquestra.
+            </p>
+        </section>
+
+        <section id="evolucao" class="py-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-[#8B4513]">Raízes e Rupturas</h3>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">A trajetória de Cage foi marcada por encontros transformadores e revelações filosóficas que redefiniram sua arte. Navegue pela linha do tempo para descobrir os momentos-chave que moldaram seu pensamento.</p>
+            <div class="relative w-full">
+                <div class="border-l-2 border-dashed border-[#D2B48C] absolute h-full top-0 left-1/2 -ml-px"></div>
+                <div class="space-y-12">
+                    <div class="flex items-center w-full">
+                        <div class="w-1/2 flex justify-end">
+                            <div class="w-full md:w-2/3 p-4 card text-right">
+                                <p class="font-bold text-lg text-[#A0522D]">1938</p>
+                                <h4 class="font-semibold mb-1">Conflito com Schoenberg</h4>
+                                <p class="text-sm">Schoenberg afirma que Cage nunca escreveria música por sua "falta de sentimento para a harmonia". Cage responde transferindo a estrutura musical da harmonia para o ritmo.</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-[#A0522D] rounded-full absolute left-1/2 -ml-5 z-10 flex items-center justify-center text-white font-bold shadow-md">1</div>
+                    </div>
+                    <div class="flex items-center w-full">
+                         <div class="w-1/2"></div>
+                        <div class="w-1/2 flex justify-start">
+                            <div class="w-full md:w-2/3 p-4 card text-left">
+                                <p class="font-bold text-lg text-[#A0522D]">1940</p>
+                                <h4 class="font-semibold mb-1">Invenção do Piano Preparado</h4>
+                                <p class="text-sm">Por necessidade prática, Cage insere objetos nas cordas de um piano, transformando-o em uma "orquestra de percussão" para a dança *Bacchanale*.</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-[#A0522D] rounded-full absolute left-1/2 -ml-5 z-10 flex items-center justify-center text-white font-bold shadow-md">2</div>
+                    </div>
+                    <div class="flex items-center w-full">
+                        <div class="w-1/2 flex justify-end">
+                            <div class="w-full md:w-2/3 p-4 card text-right">
+                                <p class="font-bold text-lg text-[#A0522D]">Fim dos anos 1940</p>
+                                <h4 class="font-semibold mb-1">A Virada Oriental</h4>
+                                <p class="text-sm">O contato com o Zen Budismo e a filosofia indiana o leva a buscar a "não-intenção", usando o acaso para libertar a música de seu ego e de seus gostos pessoais.</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-[#A0522D] rounded-full absolute left-1/2 -ml-5 z-10 flex items-center justify-center text-white font-bold shadow-md">3</div>
+                    </div>
+                    <div class="flex items-center w-full">
+                        <div class="w-1/2"></div>
+                        <div class="w-1/2 flex justify-start">
+                           <div class="w-full md:w-2/3 p-4 card text-left">
+                                <p class="font-bold text-lg text-[#A0522D]">1951</p>
+                                <h4 class="font-semibold mb-1">Revelação na Câmara Anecoica</h4>
+                                <p class="text-sm">Ao tentar ouvir o "silêncio absoluto", Cage ouve os sons de seu próprio corpo. Conclui que o silêncio não existe, apenas a ausência de som intencional. Esta é a semente de *4'33"*.</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-[#A0522D] rounded-full absolute left-1/2 -ml-5 z-10 flex items-center justify-center text-white font-bold shadow-md">4</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="conceitos" class="py-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-[#8B4513]">O Laboratório de Cage</h3>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Cage desenvolveu ferramentas e conceitos que revolucionaram a composição. Explore suas três maiores inovações, faça exercícios para fixar o conteúdo e consulte a bibliografia para aprofundar os estudos.</p>
+            <div class="w-full max-w-5xl mx-auto">
+                <div class="mb-8 border-b border-gray-200 flex justify-center space-x-2 md:space-x-4">
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent active" data-tab="piano">Piano Preparado</button>
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent" data-tab="acaso">Operações de Acaso</button>
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent" data-tab="indeterminacao">Indeterminação</button>
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent" data-tab="exercicios">Exercícios</button>
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent" data-tab="referencias">Referências</button>
+                    <button class="tab py-4 px-1 text-base md:text-lg border-b-2 border-transparent" data-tab="videos">Vídeos & Materiais</button>
+                </div>
+                <div id="tab-content">
+                    <div class="tab-pane active" id="piano">
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h4 class="text-2xl font-bold mb-4 text-[#A0522D]">Uma Orquestra em 88 Teclas</h4>
+                                <p class="mb-4">O piano preparado é a prova da genialidade pragmática de Cage. Ao inserir parafusos, borrachas e pedaços de plástico entre as cordas do piano, ele alterou radicalmente seu timbre, criando uma gama de sons percussivos, metálicos e exóticos. Cada nota preparada se torna um novo instrumento, permitindo que um único pianista evoque a complexidade de uma orquestra de percussão.</p>
+                                <p class="text-sm text-gray-500">Esta técnica não só expandiu o universo sonoro do piano, mas também demonstrou como a inovação pode surgir de limitações práticas.</p>
+                            </div>
+                            <div class="p-4 bg-white rounded-lg shadow-inner border border-gray-200">
+                                <div class="relative w-full h-64 overflow-hidden">
+                                    <div class="absolute top-1/4 left-0 w-full h-1 bg-gray-600"></div>
+                                    <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-600"></div>
+                                    <div class="absolute top-3/4 left-0 w-full h-1 bg-gray-600"></div>
+                                    <div class="absolute top-1/4 left-1/4 w-4 h-4 bg-blue-400 rounded-full -mt-1.5" title="Parafuso de metal"></div>
+                                    <div class="absolute top-1/2 left-1/2 w-4 h-2 bg-red-400" title="Borracha de apagar"></div>
+                                    <div class="absolute top-3/4 left-2/3 w-3 h-3 bg-green-400" title="Pedaço de plástico"></div>
+                                    <div class="absolute top-1/4 right-1/4 text-gray-500 font-bold -mt-2">M</div>
+                                    <div class="absolute top-1/2 right-1/2 text-gray-500 font-bold -mt-2">A</div>
+                                    <div class="absolute top-3/4 right-1/3 text-gray-500 font-bold -mt-2">P</div>
+                                    <p class="text-center text-xs text-gray-400 mt-52">Diagrama simplificado de cordas preparadas.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane hidden" id="acaso">
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                             <div>
+                                <h4 class="text-2xl font-bold mb-4 text-[#A0522D]">Compondo com o I Ching</h4>
+                                <p class="mb-4">Para se libertar de suas próprias preferências, Cage adotou o *I Ching*, o "Livro das Mutações" chinês, como um gerador de decisões. Ele criava tabelas de sons, durações e dinâmicas, e usava o lançamento de moedas para consultar o oráculo, que determinava qual elemento usar em seguida. Este processo rigoroso, chamado de *chance operations*, removia o ego do compositor da equação.</p>
+                                <button id="iching-btn" class="btn-primary font-bold py-2 px-4 rounded">Lançar Moedas</button>
+                                <div id="iching-result" class="mt-4 p-4 bg-gray-100 rounded-lg h-24">
+                                    <p class="text-gray-500">Clique para consultar o I Ching e receber uma instrução musical.</p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div id="hexagram-display" class="text-6xl font-mono text-gray-300 tracking-widest">
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                    <div>&#9552;&#9552; &#9552;&#9552;</div>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-2">Hexagrama gerado pelo acaso</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane hidden" id="indeterminacao">
+                        <div class="text-center max-w-3xl mx-auto">
+                            <h4 class="text-2xl font-bold mb-4 text-[#A0522D]">A Música que se Cria</h4>
+                            <p class="mb-4">Indeterminação é a liberdade concedida ao intérprete. Enquanto as *chance operations* definem a composição de forma precisa (mesmo que aleatória), a indeterminação abre a obra a múltiplos resultados. A partitura pode ser um gráfico, um conjunto de instruções ou, como em *4'33"*, um convite para ouvir o ambiente. A música não é mais um objeto fixo, mas um evento único e irrepetível, co-criado pelo compositor, pelo intérprete e pelo próprio ambiente.</p>
+                            <div class="chart-container mx-auto">
+                                <canvas id="ambientSoundChart"></canvas>
+                            </div>
+                             <p class="text-xs text-gray-400 mt-2">Visualização do conceito de som ambiental em *4'33"*.</p>
+                        </div>
+                    </div>
+                    <div class="tab-pane hidden" id="exercicios">
+                        <h4 class="text-2xl font-bold mb-4 text-[#A0522D] text-center">Exercícios de Fixação</h4>
+                        <div class="space-y-8">
+                            <div class="card p-6">
+                                <p class="font-semibold mb-2">1. Qual foi a principal crítica de Arnold Schoenberg a John Cage, e como Cage a transformou em um novo princípio composicional?</p>
+                                <div class="space-y-2 text-sm mb-4">
+                                    <label class="block"><input type="radio" name="q1" value="a" class="mr-2"> a) Crítica à falta de melodia, transformada na técnica dodecafônica.</label>
+                                    <label class="block"><input type="radio" name="q1" value="b" class="mr-2"> b) Crítica à falta de harmonia, transformada na técnica de proporções rítmicas.</label>
+                                    <label class="block"><input type="radio" name="q1" value="c" class="mr-2"> c) Crítica à falta de orquestração, transformada no piano preparado.</label>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <button class="check-btn btn-primary px-4 py-2 rounded text-sm" data-question="q1">Verificar</button>
+                                    <span class="answer-feedback text-sm font-semibold"></span>
+                                </div>
+                                <div class="correct-answer mt-4 hidden text-sm">
+                                    <p class="font-bold text-[#A0522D]">Resposta Correta: b) Crítica à falta de harmonia, transformada na técnica de proporções rítmicas.</p>
+                                    <p class="mt-2 text-gray-600">
+                                        **Comentário:** Schoenberg criticou a falta de "sentimento para a harmonia" de Cage. Em resposta, Cage elevou o ritmo ao status de principal elemento estrutural, desenvolvendo o conceito de proporções rítmicas para organizar o tempo em suas composições.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card p-6">
+                                <p class="font-semibold mb-2">2. Explique a distinção entre *chance operations* e *indeterminacy* na obra de Cage.</p>
+                                <div class="flex items-center space-x-4">
+                                    <button class="check-btn btn-primary px-4 py-2 rounded text-sm" data-question="q2">Ver Resposta</button>
+                                    <span class="answer-feedback text-sm font-semibold"></span>
+                                </div>
+                                <div class="correct-answer mt-4 hidden text-sm">
+                                    <p class="font-bold text-[#A0522D]">Resposta:</p>
+                                    <p class="mt-2 text-gray-600">
+                                        * **Chance Operations:** Um método rigoroso de composição onde o compositor usa o acaso (como o *I Ching*) para tomar decisões, resultando em uma partitura fixa e precisa. O processo é aleatório, mas o resultado final é determinado.
+                                        * **Indeterminacy:** Uma abordagem de performance onde o intérprete tem liberdade para fazer escolhas, levando a um resultado sonoro que muda a cada execução. A partitura pode ser gráfica ou conter instruções abertas. O processo é fixo, mas o resultado final é indeterminado.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane hidden" id="referencias">
+                        <h4 class="text-2xl font-bold mb-4 text-[#A0522D] text-center">Referências Bibliográficas</h4>
+                        <div class="space-y-6">
+                            <div>
+                                <h5 class="font-bold mb-2">Obras Clássicas e Canônicas:</h5>
+                                <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                                    <li>CAGE, John. *Silence: Lectures and Writings*. Wesleyan University Press, 1961.</li>
+                                    <li>CAGE, John. *A Year from Monday: New Lectures and Writings*. Wesleyan University Press, 1967.</li>
+                                    <li>Pritchett, James. *The Music of John Cage*. Cambridge University Press, 1993.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2">Estudos Críticos e Análises Atuais:</h5>
+                                <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                                    <li>Revill, David. *The Roaring Silence: John Cage: A Life*. Arcade Publishing, 1992.</li>
+                                    <li>Nicholls, David. *The Cambridge Companion to John Cage*. Cambridge University Press, 2002.</li>
+                                    <li>ROSSI, Nathália A. F. *Acaso e Indeterminação no Processo de Composição: um Diálogo com a Obra de John Cage*. Tese (Doutorado em Música) - UFMG, 2017.</li>
+                                    <li>SÁ, Apolo de Souza. *O silêncio como gesto na obra 4'33" de John Cage*. Revista Nupeart, v. 8, n. 1, 2024.</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold mb-2">Artigos e Materiais Adicionais:</h5>
+                                <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                                    <li>BÓRQUEZ, Gustavo Celedón. *Política do Espectro de John Cage: sua obra musical através de Jacques Derrida*. Per Musi, v. 37, 2017.</li>
+                                    <li>Documentários e vídeos de performances de John Cage (disponíveis em plataformas como YouTube e nos arquivos de universidades).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane hidden" id="videos">
+                        <h4 class="text-2xl font-bold mb-6 text-[#A0522D] text-center">Vídeos e Materiais Adicionais</h4>
+                        <div class="space-y-8 max-w-4xl mx-auto">
+                            <div>
+                                <h5 class="font-bold text-lg mb-4 text-gray-700">Documentários</h5>
+                                <div class="grid md:grid-cols-1 gap-4">
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">🎬</div>
+                                        <div>
+                                            <p class="font-semibold">John Cage - Journeys in Sound (2012)</p>
+                                            <p class="text-sm text-gray-500 mb-2">Documentário de Allan Miller e Paul Smaczny sobre a vida e obra de John Cage.</p>
+                                            <a href="https://www.youtube.com/watch?v=k8gMr0RKad4" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-4 text-gray-700">Performances de *4'33"*</h5>
+                                <div class="grid md:grid-cols-1 gap-4">
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">🔕</div>
+                                        <div>
+                                            <p class="font-semibold">John Cage's 4'33" - William Marx</p>
+                                            <p class="text-sm text-gray-500 mb-2">Performance no McCallum Theatre, Palm Desert, CA.</p>
+                                            <a href="https://www.youtube.com/watch?v=JTEFKFiXSx4" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">🔕</div>
+                                        <div>
+                                            <p class="font-semibold">John Cage: 4'33'' / Petrenko · Berliner Philharmoniker</p>
+                                            <p class="text-sm text-gray-500 mb-2">Performance pela Filarmônica de Berlim, um exemplo de performance em ambiente formal.</p>
+                                            <a href="https://www.youtube.com/watch?v=AWVUp12XPpU" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">🔕</div>
+                                        <div>
+                                            <p class="font-semibold">John Cage: 4'33" - Kyle Shaw</p>
+                                            <p class="text-sm text-gray-500 mb-2">Performance no Krannert Center for the Performing Arts.</p>
+                                            <a href="https://www.youtube.com/watch?v=rDgHUj8sJaQ" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-4 text-gray-700">Piano Preparado</h5>
+                                <div class="grid md:grid-cols-1 gap-4">
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">&#x1F3B9;&#x2699;</div>
+                                        <div>
+                                            <p class="font-semibold">PREPARED PIANO 101</p>
+                                            <p class="text-sm text-gray-500 mb-2">Tutorial sobre as técnicas básicas de preparação de um piano.</p>
+                                            <a href="https://www.youtube.com/watch?v=Yi_iefmmuu4" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">&#x1F3B9;&#x2699;</div>
+                                        <div>
+                                            <p class="font-semibold">Prepared Piano | Nuts, Erasers, Tape, & Chain</p>
+                                            <p class="text-sm text-gray-500 mb-2">Uma demonstração visual de como objetos inusitados alteram o som.</p>
+                                            <a href="https://www.youtube.com/watch?v=a9vLD_sfxHo" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                    <div class="card p-4 flex items-center space-x-4">
+                                        <div class="text-4xl">&#x1F3B9;&#x2699;</div>
+                                        <div>
+                                            <p class="font-semibold">Ping Pong Balls, Screws, Magnets: The Joy of Prepared Piano</p>
+                                            <p class="text-sm text-gray-500 mb-2">Uma demonstração criativa e divertida das possibilidades do piano preparado.</p>
+                                            <a href="https://www.youtube.com/watch?v=VGB7WOA47ak" target="_blank" class="text-sm font-semibold text-[#8B4513] hover:underline">Assistir no YouTube &rarr;</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="obras" class="py-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-[#8B4513]">Análise de Obras Canônicas</h3>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Quatro obras que definem quatro momentos cruciais na jornada de Cage. Cada uma representa um passo radical em sua busca por uma nova definição de música. Selecione uma obra para explorar sua estrutura, técnica e impacto filosófico.</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="work-card card p-4 text-center cursor-pointer" data-work="sonatas">
+                    <h4 class="font-bold text-lg text-[#A0522D]">Sonatas and Interludes</h4>
+                    <p class="text-sm">(1946-48)</p>
+                </div>
+                <div class="work-card card p-4 text-center cursor-pointer" data-work="changes">
+                    <h4 class="font-bold text-lg text-[#A0522D]">Music of Changes</h4>
+                    <p class="text-sm">(1951)</p>
+                </div>
+                <div class="work-card card p-4 text-center cursor-pointer" data-work="landscape">
+                    <h4 class="font-bold text-lg text-[#A0522D]">Imaginary Landscape No. 5</h4>
+                    <p class="text-sm">(1952)</p>
+                </div>
+                <div class="work-card card p-4 text-center cursor-pointer" data-work="433">
+                    <h4 class="font-bold text-lg text-[#A0522D]">4'33"</h4>
+                    <p class="text-sm">(1952)</p>
+                </div>
+            </div>
+            
+            <div id="work-analysis" class="card p-8 min-h-[400px] flex items-center justify-center">
+                <p class="text-gray-500 text-center">Selecione uma obra acima para ver a análise.</p>
+            </div>
+        </section>
+
+        <section id="legado" class="py-16 text-center">
+            <h3 class="text-3xl font-bold mb-2 text-[#8B4513]">Um Legado de Escuta</h3>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">A influência de Cage transcendeu a música, impactando a dança, as artes visuais e a própria filosofia da arte. Seu maior legado não são suas composições, mas a pergunta que elas nos deixam: "Estamos realmente ouvindo?".</p>
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8 text-lg">
+                <div class="font-semibold">Música Experimental</div>
+                <div class="text-[#D2B48C] text-2xl">&rarr;</div>
+                <div class="font-semibold">Dança (Merce Cunningham)</div>
+                <div class="text-[#D2B48C] text-2xl">&rarr;</div>
+                <div class="font-semibold">Arte Conceitual</div>
+                <div class="text-[#D2B48C] text-2xl">&rarr;</div>
+                <div class="font-semibold">Performance Art</div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#FAF9F0] border-t border-gray-200/50">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-500 text-sm">
+            <p>Aplicação interativa baseada na análise da obra de John Cage.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const tabs = document.querySelectorAll('.tab');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const target = tab.getAttribute('data-tab');
+                    tabPanes.forEach(pane => {
+                        if (pane.id === target) {
+                            pane.classList.remove('hidden');
+                            pane.classList.add('active');
+                        } else {
+                            pane.classList.add('hidden');
+                            pane.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            const workCards = document.querySelectorAll('.work-card');
+            const workAnalysis = document.getElementById('work-analysis');
+            let currentChart = null;
+
+            const worksData = {
+                sonatas: {
+                    title: 'Sonatas and Interludes (1946-48)',
+                    description: 'A obra-prima de Cage para piano preparado. Inspirada na filosofia indiana, busca expressar as emoções "rasa". A estrutura é governada por proporções rítmicas micro-macrocosmicas, uma alternativa à harmonia tradicional. A preparação meticulosa de 45 notas transforma o piano em uma delicada orquestra de percussão.',
+                    chartType: 'bar',
+                    chartData: {
+                        labels: ['Seção 1', 'Seção 2', 'Seção 3', 'Seção 4', 'Seção 5'],
+                        datasets: [{
+                            label: 'Proporção Rítmica',
+                            data: [4, 3, 2, 3, 4],
+                            backgroundColor: '#D2B48C',
+                            borderColor: '#A0522D',
+                            borderWidth: 1
+                        }]
+                    },
+                    chartOptions: {
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Unidades Relativas' } } },
+                        plugins: { legend: { display: false }, title: { display: true, text: 'Exemplo de Estrutura de Proporções Rítmicas' } }
+                    }
+                },
+                changes: {
+                    title: 'Music of Changes (1951)',
+                    description: 'A primeira obra completa composta usando o I Ching. Cage criou tabelas de sons, durações e dinâmicas, e usou o acaso para selecionar cada evento musical. A partitura é rigorosamente precisa, mas o processo de criação é totalmente objetivo, removendo a intenção do compositor. A notação é proporcional, onde a distância no papel indica a duração.',
+                    chartType: 'polarArea',
+                    chartData: {
+                        labels: ['Sons', 'Durações', 'Dinâmicas', 'Densidade', 'Tempo'],
+                        datasets: [{
+                            label: 'Parâmetros Determinados pelo Acaso',
+                            data: [64, 64, 8, 8, 32],
+                            backgroundColor: ['rgba(210, 180, 140, 0.7)', 'rgba(160, 82, 45, 0.7)', 'rgba(143, 188, 143, 0.7)', 'rgba(139, 69, 19, 0.7)', 'rgba(189, 183, 107, 0.7)']
+                        }]
+                    },
+                    chartOptions: {
+                        plugins: { legend: { position: 'bottom' }, title: { display: true, text: 'Complexidade dos Parâmetros nas Tabelas do I Ching' } }
+                    }
+                },
+                landscape: {
+                    title: 'Imaginary Landscape No. 5 (1952)',
+                    description: 'Primeira obra de Cage para fita magnética, um precursor da colagem de áudio e da música eletrônica. A partitura é um gráfico de blocos que instrui como cortar e emendar fragmentos de 42 gravações quaisquer. A composição é indeterminada em seu conteúdo (os sons usados), mas o resultado final (a fita) é um objeto fixo. Antecipa a lógica de samplers e da composição algorítmica.',
+                    isHTML: true,
+                    htmlContent: `
+                        <div class="w-full max-w-md mx-auto">
+                            <h4 class="text-center font-semibold mb-2">Partitura Gráfica (Representação)</h4>
+                            <div class="grid grid-cols-8 gap-1 p-2 bg-gray-100 rounded">
+                                ${Array(64).fill(0).map((_, i) => `<div class="w-full aspect-square bg-white border border-gray-300 hover:bg-[#8FBC8F]/50 transition-colors" title="Instrução ${i+1}"></div>`).join('')}
+                            </div>
+                            <p class="text-xs text-gray-400 text-center mt-2">Cada bloco representa uma instrução de edição de fita.</p>
+                        </div>
+                    `
+                },
+                '433': {
+                    title: '4\'33" (1952)',
+                    description: 'A obra mais controversa e, talvez, mais importante de Cage. Não é uma peça de silêncio, mas sobre a impossibilidade do silêncio. O conteúdo da obra são os sons não-intencionais do ambiente e da audiência durante os 4 minutos e 33 segundos de "não-performance". Ela transfere o foco do palco para o ouvinte, transformando a escuta em um ato criativo e questionando a própria definição de música.',
+                    isHTML: true,
+                    htmlContent: `
+                        <div class="text-center">
+                            <p class="text-5xl md:text-7xl font-mono text-[#A0522D]">4'33"</p>
+                            <p class="mt-4">"A melhor cadeira para se ouvir é a que você está sentado."</p>
+                        </div>
+                    `
+                }
+            };
+
+            function updateWorkAnalysis(workId) {
+                if (currentChart) {
+                    currentChart.destroy();
+                    currentChart = null;
+                }
+                workAnalysis.innerHTML = '';
+
+                const data = worksData[workId];
+                const container = document.createElement('div');
+                container.className = 'grid md:grid-cols-2 gap-8 items-center w-full';
+                
+                const textDiv = document.createElement('div');
+                textDiv.innerHTML = `
+                    <h4 class="text-2xl font-bold mb-4 text-[#A0522D]">${data.title}</h4>
+                    <p>${data.description}</p>
+                `;
+
+                const vizDiv = document.createElement('div');
+                if (data.isHTML) {
+                    vizDiv.innerHTML = data.htmlContent;
+                } else {
+                    const chartContainer = document.createElement('div');
+                    chartContainer.className = 'chart-container';
+                    const canvas = document.createElement('canvas');
+                    chartContainer.appendChild(canvas);
+                    vizDiv.appendChild(chartContainer);
+                    
+                    const ctx = canvas.getContext('2d');
+                    currentChart = new Chart(ctx, {
+                        type: data.chartType,
+                        data: data.chartData,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            ...data.chartOptions
+                        }
+                    });
+                }
+
+                container.appendChild(textDiv);
+                container.appendChild(vizDiv);
+                workAnalysis.appendChild(container);
+            }
+
+            workCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    workCards.forEach(c => c.classList.remove('ring-2', 'ring-[#A0522D]'));
+                    card.classList.add('ring-2', 'ring-[#A0522D]');
+                    const workId = card.getAttribute('data-work');
+                    updateWorkAnalysis(workId);
+                });
+            });
+
+            const iChingBtn = document.getElementById('iching-btn');
+            const iChingResult = document.getElementById('iching-result');
+            const hexagramDisplay = document.getElementById('hexagram-display');
+            const iChingInstructions = [
+                "Toque uma nota longa e suave.", "Crie um silêncio de 3 segundos.", "Toque um cluster de notas graves.", "Faça um som percussivo e curto.", "Toque uma melodia rápida e aguda.", "Alterne entre duas notas rapidamente.", "Deixe o som decair naturalmente."
+            ];
+            const hexagramLines = ['&#9552;&#9552; &#9552;&#9552;', '&#9552;&#9552;&#9552;&#9552;&#9552;&#9552;'];
+            
+            iChingBtn.addEventListener('click', () => {
+                const instruction = iChingInstructions[Math.floor(Math.random() * iChingInstructions.length)];
+                iChingResult.innerHTML = `<p class="font-semibold">Instrução do Acaso:</p><p>${instruction}</p>`;
+                
+                let hexagramHTML = '';
+                for(let i=0; i<6; i++) {
+                    hexagramHTML += `<div>${hexagramLines[Math.floor(Math.random() * 2)]}</div>`;
+                }
+                hexagramDisplay.innerHTML = hexagramHTML;
+                hexagramDisplay.classList.remove('text-gray-300');
+                hexagramDisplay.classList.add('text-[#A0522D]');
+            });
+
+            let ambientChartInstance;
+            const ambientCanvas = document.getElementById('ambientSoundChart');
+            if(ambientCanvas) {
+                const ctx = ambientCanvas.getContext('2d');
+                const data = {
+                    labels: Array(50).fill(''),
+                    datasets: [{
+                        label: 'Sons do Ambiente',
+                        data: Array(50).fill(0).map(() => Math.random() * 10 + 5),
+                        borderColor: '#8FBC8F',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false
+                    }]
+                };
+                ambientChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { display: false },
+                            y: { display: false, min: 0, max: 20 }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false }
+                        },
+                        animation: {
+                            duration: 0
+                        }
+                    }
+                });
+
+                setInterval(() => {
+                    const newData = ambientChartInstance.data.datasets[0].data;
+                    newData.shift();
+                    newData.push(Math.random() * 10 + 5);
+                    ambientChartInstance.update();
+                }, 200);
+            }
+
+            const checkBtns = document.querySelectorAll('.check-btn');
+            checkBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const questionId = btn.getAttribute('data-question');
+                    const feedbackSpan = btn.nextElementSibling;
+                    const answerDiv = btn.parentElement.nextElementSibling;
+
+                    if (questionId === 'q1') {
+                        const selectedOption = document.querySelector(`input[name="q1"]:checked`);
+                        if (selectedOption && selectedOption.value === 'b') {
+                            feedbackSpan.textContent = 'Correto! 👍';
+                            feedbackSpan.classList.remove('text-red-500');
+                            feedbackSpan.classList.add('text-green-600');
+                        } else {
+                            feedbackSpan.textContent = 'Incorreto. Tente novamente.';
+                            feedbackSpan.classList.remove('text-green-600');
+                            feedbackSpan.classList.add('text-red-500');
+                        }
+                    }
+                    answerDiv.classList.toggle('hidden');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
